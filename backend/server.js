@@ -25,12 +25,40 @@ function gerarId(lista) {
   return Math.max(0, ...ids) + 1;
 }
 
+function mediaNotas(lista) {
+  const soma = lista.reduce((total, filme) => total + filme.nota, 0);
+  return Math.round((soma / lista.length) * 10) / 10;
+}
+
+function contagemPorStatus(lista) {
+  return lista.reduce(
+    (contagem, filme) => {
+      contagem[filme.status] += 1;
+      return contagem;
+    },
+    { assistido: 0, assistindo: 0, quero: 0 }
+  );
+}
+
 app.get("/filmes", (req, res) => {
   let lista = lerFilmes();
   if (req.query.status) {
     lista = lista.filter((f) => f.status === req.query.status);
   }
+  if (req.query.q) {
+    const q = String(req.query.q).toLowerCase();
+    lista = lista.filter((f) => f.titulo.toLowerCase().includes(q));
+  }
   res.json(lista);
+});
+
+app.get("/stats", (req, res) => {
+  const lista = lerFilmes();
+  res.json({
+    total: lista.length,
+    porStatus: contagemPorStatus(lista),
+    mediaNotas: mediaNotas(lista),
+  });
 });
 
 app.get("/filmes/:id", (req, res) => {
