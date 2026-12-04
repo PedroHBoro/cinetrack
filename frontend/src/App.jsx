@@ -5,12 +5,29 @@ import Filtros from "./components/Filtros.jsx";
 import ListaFilmes from "./components/ListaFilmes.jsx";
 import ModalFilme from "./components/ModalFilme.jsx";
 
+const CHAVE_FILTROS = "cinetrack:filtros";
+
+function lerFiltros() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_FILTROS));
+    if (!salvo || typeof salvo !== "object") {
+      return { busca: "", status: "todos" };
+    }
+    return {
+      busca: typeof salvo.busca === "string" ? salvo.busca : "",
+      status: typeof salvo.status === "string" ? salvo.status : "todos",
+    };
+  } catch {
+    return { busca: "", status: "todos" };
+  }
+}
+
 export default function App() {
   const [filmes, setFilmes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
-  const [status, setStatus] = useState("todos");
-  const [busca, setBusca] = useState("");
+  const [status, setStatus] = useState(() => lerFiltros().status);
+  const [busca, setBusca] = useState(() => lerFiltros().busca);
   const [editando, setEditando] = useState(null);
 
   useEffect(() => {
@@ -19,6 +36,13 @@ export default function App() {
       .catch((erro) => setErro(erro.message))
       .finally(() => setCarregando(false));
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      CHAVE_FILTROS,
+      JSON.stringify({ busca, status })
+    );
+  }, [busca, status]);
 
   useEffect(() => {
     document.title = `CineTrack (${filmes.length})`;
