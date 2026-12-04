@@ -1,12 +1,5 @@
-function estrelas(nota) {
-  return "★".repeat(nota) + "☆".repeat(5 - nota);
-}
-
-const ROTULOS = {
-  assistido: "Assistido",
-  assistindo: "Assistindo",
-  quero: "Quero assistir",
-};
+import Estrelas from "./Estrelas.jsx";
+import Badge from "./Badge.jsx";
 
 export default function CardFilme({ filme, aoEditar, aoRemover }) {
   return (
@@ -20,8 +13,10 @@ export default function CardFilme({ filme, aoEditar, aoRemover }) {
             {" • "}
             <span className="genero">{filme.genero}</span>
           </div>
-          <p className="nota">Nota: {estrelas(filme.nota)}</p>
-          <span className="status">{ROTULOS[filme.status]}</span>
+          <p className="nota">
+            Nota: <Estrelas nota={filme.nota} />
+          </p>
+          <Badge status={filme.status} />
         </div>
         <div className="card-actions">
           <button className="btn-editar" onClick={() => aoEditar(filme)}>
