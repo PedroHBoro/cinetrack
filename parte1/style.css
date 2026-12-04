@@ -98,3 +98,29 @@ section#lista {
     padding: .3rem 1rem 1rem 1rem;
     border-radius: 1rem;
 }
+
+@media print {
+    :root {
+        --fundo: #fff;
+        --texto: #111;
+    }
+
+    header input,
+    header button,
+    nav,
+    .card-actions,
+    footer {
+        display: none;
+    }
+
+    body,
+    #lista article {
+        background: var(--fundo);
+        color: var(--texto);
+        box-shadow: none;
+    }
+
+    #lista article {
+        break-inside: avoid;
+    }
+}
